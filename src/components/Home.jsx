@@ -179,22 +179,25 @@ export default function Home({
         <div className="hero-container">
           {/* Left Column: Hero Text */}
           <div className="hero-copy-column">
-            <span className="hero-subtag">
-              <span className="hero-subtag-dot" aria-hidden="true"></span>
-              FRESH &bull; TASTY &bull; DELICIOUS
-            </span>
+            <div className="hero-intro">
+              <span className="hero-subtag">
+                <span className="hero-subtag-dot" aria-hidden="true"></span>
+                FRESH &bull; TASTY &bull; DELICIOUS
+              </span>
 
-            <h1 className="hero-main-title">
-              Quick<span className="brand-accent">Bite</span>
-            </h1>
+              <h1 className="hero-main-title">
+                Quick<span className="brand-accent">Bite</span>
+              </h1>
 
-            <p className="hero-tagline-sub">Delicious Food, Delivered Fast.</p>
+              <p className="hero-tagline-sub">Delicious Food, Delivered Fast.</p>
 
-            <p className="hero-lead-text">
-              From cheesy pizzas to juicy burgers, smoky jollof rice, and tender grilled specialties, we serve fresh meals delivered hot to your doorstep.
-            </p>
+              <p className="hero-lead-text">
+                From cheesy pizzas to juicy burgers, smoky jollof rice, and tender grilled specialties, we serve fresh meals delivered hot to your doorstep.
+              </p>
+            </div>
 
-            <div className="hero-cta-wrapper">
+            <div className="hero-actions">
+              <div className="hero-cta-wrapper">
               <button
                 type="button"
                 className="hero-order-btn"
@@ -254,6 +257,7 @@ export default function Home({
                   <strong>&amp; Safe</strong>
                 </div>
               </div>
+            </div>
             </div>
           </div>
 
