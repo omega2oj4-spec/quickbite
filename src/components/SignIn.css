@@ -32,32 +32,6 @@
   font-weight: 800;
 }
 
-.input-with-icon input.signin-password-input {
-  padding-right: 4.25rem;
-}
-
-.signin-password-toggle {
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: transparent;
-  color: #b45309;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.45rem 0.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.signin-password-toggle:hover {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
 @media (max-width: 480px) {
   .signin-card-container {
     padding: 1.5rem;

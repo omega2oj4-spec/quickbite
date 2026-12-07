@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PasswordInput from './PasswordInput'
 import './Details.css'
 import './SignIn.css'
 
@@ -10,7 +11,6 @@ export default function SignIn({
 }) {
   const [name, setName] = useState(defaultName)
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSigningIn, setIsSigningIn] = useState(false)
 
@@ -122,44 +122,17 @@ export default function SignIn({
           <div className="details-input-group">
             <label htmlFor="signin-password">Password</label>
 
-            <div className="input-with-icon signin-password-wrap">
-              <svg
-                className="field-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-
-              <input
-                id="signin-password"
-                name="password"
-                className="signin-password-input"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value)
-                  if (error) setError('')
-                }}
-                autoComplete="current-password"
-                required
-              />
-
-              <button
-                type="button"
-                className="signin-password-toggle"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
+            <PasswordInput
+              id="signin-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value)
+                if (error) setError('')
+              }}
+              autoComplete="current-password"
+              required
+            />
           </div>
 
           <button
