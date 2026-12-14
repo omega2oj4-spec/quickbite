@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import Navbar from './Navbar'
 import HeartButton from './HeartButton'
 import { getRestaurantMenu } from '../data/menuGenerator'
+import { useSessionState } from '../utils/useSessionState'
 import fineDiningImg from '../assets/fine-dining.jpg'
 import './RestaurantDetail.css'
 
@@ -43,8 +44,14 @@ export default function RestaurantDetail({
   favCount = favMeals.length,
   onToggleMealFav,
 }) {
-  const [activeCategory, setActiveCategory] = useState('Popular')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [activeCategory, setActiveCategory] = useSessionState(
+    `quickbite_view_restaurant_${restaurant.id}_category`,
+    'Popular'
+  )
+  const [searchQuery, setSearchQuery] = useSessionState(
+    `quickbite_view_restaurant_${restaurant.id}_search`,
+    ''
+  )
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
 
   const menuItems = useMemo(() => getRestaurantMenu(restaurant), [restaurant])

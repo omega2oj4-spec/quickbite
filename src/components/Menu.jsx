@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import HeartButton from './HeartButton'
 import { lagosRestaurants } from '../data/restaurantsData'
+import { useSessionState } from '../utils/useSessionState'
 import fineDiningImg from '../assets/fine-dining.jpg'
 import './Menu.css'
 
@@ -10,11 +11,23 @@ export default function Menu({
   favRestaurantIds = [],
   onToggleRestaurantFav,
 }) {
-  const [activeCategory, setActiveCategory] = useState('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [sortBy, setSortBy] = useState('rating')
+  const [activeCategory, setActiveCategory] = useSessionState(
+    'quickbite_view_menu_category',
+    'All'
+  )
+  const [searchQuery, setSearchQuery] = useSessionState(
+    'quickbite_view_menu_search',
+    ''
+  )
+  const [sortBy, setSortBy] = useSessionState(
+    'quickbite_view_menu_sort',
+    'rating'
+  )
+  const [visibleCount, setVisibleCount] = useSessionState(
+    'quickbite_view_menu_visible',
+    12
+  )
   const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false)
-  const [visibleCount, setVisibleCount] = useState(12)
 
   const categories = [
     'All',

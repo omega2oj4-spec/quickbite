@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import Navbar from './Navbar'
 import HeartButton from './HeartButton'
 import PopularMenu from './PopularMenu'
 import Menu from './Menu'
+import { useSessionState } from '../utils/useSessionState'
 import burgerImg from '../assets/home-bg.jpg'
 import steakImg from '../assets/food-1.jpg'
 import jollofImg from '../assets/food-2.jpg'
@@ -28,7 +28,10 @@ export default function Home({
   showWelcome = false,
   onDismissWelcome,
 }) {
-  const [selectedDishIndex, setSelectedDishIndex] = useState(0)
+  const [selectedDishIndex, setSelectedDishIndex] = useSessionState(
+    'quickbite_view_home_dish_index',
+    0
+  )
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const favCount = favRestaurantIds.length + favMeals.length
 
@@ -85,14 +88,19 @@ export default function Home({
     },
   ]
 
-  const activeDish = featuredDishes[selectedDishIndex]
+  const activeDishIndex = featuredDishes[selectedDishIndex]
+    ? selectedDishIndex
+    : 0
+  const activeDish = featuredDishes[activeDishIndex]
 
   const handleNext = () => {
-    setSelectedDishIndex((prev) => (prev + 1) % featuredDishes.length)
+    setSelectedDishIndex((activeDishIndex + 1) % featuredDishes.length)
   }
 
   const handlePrev = () => {
-    setSelectedDishIndex((prev) => (prev - 1 + featuredDishes.length) % featuredDishes.length)
+    setSelectedDishIndex(
+      (activeDishIndex - 1 + featuredDishes.length) % featuredDishes.length
+    )
   }
 
   const handleAddToCart = (dish) => {
@@ -293,7 +301,7 @@ export default function Home({
                   />
 
                   <span className="hero-slide-pill" aria-live="polite">
-                    Chef&apos;s Pick · {selectedDishIndex + 1}/{featuredDishes.length}
+                    Chef&apos;s Pick · {activeDishIndex + 1}/{featuredDishes.length}
                   </span>
 
                   <HeartButton
@@ -348,11 +356,11 @@ export default function Home({
                   <button
                     key={dish.id}
                     type="button"
-                    className={`dish-thumb-btn ${index === selectedDishIndex ? 'active' : ''}`}
+                    className={`dish-thumb-btn ${index === activeDishIndex ? 'active' : ''}`}
                     onClick={() => setSelectedDishIndex(index)}
                     title={dish.name}
                     aria-label={`Show ${dish.name}`}
-                    aria-pressed={index === selectedDishIndex}
+                    aria-pressed={index === activeDishIndex}
                   >
                     <img src={dish.image} alt={dish.name} className="dish-thumb-img" />
                     <span className="dish-thumb-label">{dish.category}</span>

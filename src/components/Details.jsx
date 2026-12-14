@@ -365,7 +365,7 @@ export default function Details({ onSave, existingUser, onCancel, onSignIn }) {
               className="details-cancel-btn"
               onClick={onCancel}
             >
-              Back to Home
+              Back
             </button>
           )}
 

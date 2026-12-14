@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSessionState } from '../utils/useSessionState'
 import './Cart.css'
 
 export default function Cart({
@@ -15,7 +16,10 @@ export default function Cart({
 }) {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState('cash')
+  const [paymentMethod, setPaymentMethod] = useSessionState(
+    'quickbite_view_cart_payment_method',
+    'cash'
+  )
   const [placedOrder, setPlacedOrder] = useState(null)
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 
 import { supabase } from './supabase'
-import { useState, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Home from './components/Home'
 import Details from './components/Details'
 import SignIn from './components/SignIn'
@@ -84,6 +84,29 @@ const getInitialPage = () => {
   }
 }
 
+const makeHistoryEntry = ({
+  page,
+  restaurant = null,
+  from = null,
+  index = 0,
+  scrollY = 0,
+}) => ({
+  __quickbite: true,
+  page,
+  restaurant,
+  from,
+  index,
+  scrollY,
+})
+
+const getBottomTabForPage = (page) => {
+  if (page === 'favorites') return 'favorites'
+  if (page === 'cart') return 'cart'
+  if (page === 'orders') return 'orders'
+  if (page === 'details') return 'profile'
+  return 'home'
+}
+
 const defaultCartItems = [
   {
     id: 'margherita-pizza',
@@ -146,9 +169,12 @@ function App() {
   })
 
   const [selectedRestaurant, setSelectedRestaurant] = useState(null)
-  const [history, setHistory] = useState([])
   const [toast, setToast] = useState(null)
   const toastTimeoutRef = useRef(null)
+  const historyIndexRef = useRef(0)
+  const pendingScrollRef = useRef(null)
+  const lastSavedScrollRef = useRef(null)
+  const [navVersion, setNavVersion] = useState(0)
 
   const [showWelcome, setShowWelcome] = useState(() => {
     try {
@@ -200,33 +226,224 @@ function App() {
     }, 3500)
   }
 
-  const navigate = (nextPage, options = {}) => {
-    setHistory((prev) => [
-      ...prev,
-      { page: currentPage, restaurant: selectedRestaurant },
-    ])
+  // QuickBite restores scroll offsets itself when moving through history.
+  useEffect(() => {
+    const previousScrollRestoration = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
 
-    setCurrentPage(nextPage)
+    return () => {
+      window.history.scrollRestoration = previousScrollRestoration
+    }
+  }, [])
 
-    if (options.restaurant !== undefined) {
-      setSelectedRestaurant(options.restaurant)
-    } else if (nextPage !== 'restaurant') {
-      setSelectedRestaurant(null)
+  // Seed the browser history with the page the app opened on.
+  useEffect(() => {
+    const existingState = window.history.state
+
+    if (!existingState?.__quickbite) {
+      window.history.replaceState(
+        makeHistoryEntry({
+          page: currentPage,
+          restaurant: selectedRestaurant,
+          index: 0,
+          scrollY: window.scrollY,
+        }),
+        ''
+      )
+      return
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    historyIndexRef.current = existingState.index ?? 0
+
+    const stateRestaurantId = existingState.restaurant?.id || null
+    const pageRestaurantId = selectedRestaurant?.id || null
+
+    // A reload can leave an old page in history.state. Keep the browser entry
+    // aligned with what React is actually rendering.
+    if (
+      existingState.page !== currentPage ||
+      stateRestaurantId !== pageRestaurantId
+    ) {
+      window.history.replaceState(
+        makeHistoryEntry({
+          page: currentPage,
+          restaurant: selectedRestaurant,
+          index: existingState.index ?? 0,
+          scrollY: window.scrollY,
+        }),
+        ''
+      )
+    }
+  }, [currentPage, selectedRestaurant])
+
+  // Browser Back/Forward should move through the same pages as the app.
+  useEffect(() => {
+    const handlePopState = (event) => {
+      const entry = event.state
+
+      if (!entry?.__quickbite) return
+
+      historyIndexRef.current = entry.index ?? 0
+      pendingScrollRef.current = entry.scrollY ?? 0
+      setCurrentPage(entry.page)
+      setSelectedRestaurant(entry.restaurant || null)
+      setActiveBottomTab(getBottomTabForPage(entry.page))
+      setNavVersion((version) => version + 1)
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Keep the current history entry's scroll offset up to date. This is saved
+  // synchronously so a back navigation that follows a scroll never reads a
+  // stale offset.
+  useEffect(() => {
+    const saveScrollPosition = () => {
+      const state = window.history.state
+
+      if (!state?.__quickbite) return
+      if (lastSavedScrollRef.current === window.scrollY) return
+
+      lastSavedScrollRef.current = window.scrollY
+      window.history.replaceState(
+        { ...state, scrollY: window.scrollY },
+        ''
+      )
+    }
+
+    window.addEventListener('scroll', saveScrollPosition, { passive: true })
+
+    return () => window.removeEventListener('scroll', saveScrollPosition)
+  }, [])
+
+  // Restore scroll after the destination page has rendered.
+  useEffect(() => {
+    const targetScroll = pendingScrollRef.current
+
+    if (targetScroll === null) return
+
+    pendingScrollRef.current = null
+    lastSavedScrollRef.current = targetScroll
+    let secondFrame = 0
+
+    const firstFrame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: targetScroll, left: 0, behavior: 'auto' })
+      secondFrame = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: targetScroll, left: 0, behavior: 'auto' })
+      })
+    })
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame)
+      if (secondFrame) window.cancelAnimationFrame(secondFrame)
+    }
+  }, [navVersion])
+
+  const navigate = (nextPage, options = {}) => {
+    const nextRestaurant =
+      nextPage === 'restaurant'
+        ? options.restaurant !== undefined
+          ? options.restaurant
+          : selectedRestaurant
+        : null
+
+    if (
+      nextPage === currentPage &&
+      (nextRestaurant?.id || null) === (selectedRestaurant?.id || null)
+    ) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    const currentState = window.history.state?.__quickbite
+      ? window.history.state
+      : makeHistoryEntry({
+          page: currentPage,
+          restaurant: selectedRestaurant,
+          index: historyIndexRef.current,
+          scrollY: window.scrollY,
+        })
+
+    const nextIndex = (currentState.index ?? historyIndexRef.current) + 1
+
+    window.history.replaceState(
+      { ...currentState, scrollY: window.scrollY },
+      ''
+    )
+    window.history.pushState(
+      makeHistoryEntry({
+        page: nextPage,
+        restaurant: nextRestaurant,
+        from: { page: currentPage, restaurant: selectedRestaurant },
+        index: nextIndex,
+        scrollY: 0,
+      }),
+      ''
+    )
+
+    historyIndexRef.current = nextIndex
+    pendingScrollRef.current = 0
+    lastSavedScrollRef.current = null
+    setCurrentPage(nextPage)
+    setSelectedRestaurant(nextRestaurant)
+    setActiveBottomTab(getBottomTabForPage(nextPage))
+    setNavVersion((version) => version + 1)
+  }
+
+  // Used for auth/profile transitions that replace the current screen rather
+  // than adding another Back destination.
+  const replacePage = (nextPage, options = {}) => {
+    const nextRestaurant =
+      nextPage === 'restaurant'
+        ? options.restaurant !== undefined
+          ? options.restaurant
+          : null
+        : null
+
+    const currentState = window.history.state?.__quickbite
+      ? window.history.state
+      : makeHistoryEntry({
+          page: currentPage,
+          restaurant: selectedRestaurant,
+          index: historyIndexRef.current,
+          scrollY: window.scrollY,
+        })
+
+    const entry = makeHistoryEntry({
+      page: nextPage,
+      restaurant: nextRestaurant,
+      index: currentState.index ?? historyIndexRef.current,
+      scrollY: 0,
+    })
+
+    window.history.replaceState(entry, '')
+    historyIndexRef.current = entry.index
+    pendingScrollRef.current = 0
+    lastSavedScrollRef.current = null
+    setCurrentPage(nextPage)
+    setSelectedRestaurant(nextRestaurant)
+    setActiveBottomTab(getBottomTabForPage(nextPage))
+    setNavVersion((version) => version + 1)
   }
 
   const goBack = () => {
-    if (history.length === 0) return
+    const currentState = window.history.state
 
-    const previous = history[history.length - 1]
+    if (currentState?.__quickbite) {
+      window.history.replaceState(
+        { ...currentState, scrollY: window.scrollY },
+        ''
+      )
+    }
 
-    setHistory((prev) => prev.slice(0, -1))
-    setCurrentPage(previous.page)
-    setSelectedRestaurant(previous.restaurant || null)
+    const currentIndex = currentState?.__quickbite
+      ? currentState.index ?? 0
+      : historyIndexRef.current
 
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (currentIndex > 0) {
+      window.history.back()
+    }
   }
 
   const openRestaurant = (restaurant) => {
@@ -245,7 +462,9 @@ function App() {
   }
 
   const goToRestaurants = () => {
-    const previous = history[history.length - 1]
+    const previous = window.history.state?.__quickbite
+      ? window.history.state.from
+      : null
 
     // When Track Order or Favorites was opened from a restaurant, the
     // Restaurants link should return to that restaurant page.
@@ -316,7 +535,7 @@ function App() {
         persistAccount(updatedAccount)
       }
 
-      setCurrentPage('home')
+      replacePage('home')
       showToast('Profile updated!')
 
       try {
@@ -359,12 +578,10 @@ function App() {
     }
 
     setUser(null)
-    setHistory([])
-    setSelectedRestaurant(null)
     setSigninNotice(
       'Account created successfully. Sign in with your name and password.'
     )
-    setCurrentPage('signin')
+    replacePage('signin')
 
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -444,10 +661,7 @@ function App() {
     setUser(signedInUser)
     setAccount(storedAccount)
     setSigninNotice('')
-    setHistory([])
-    setSelectedRestaurant(null)
-    setCurrentPage('home')
-    setActiveBottomTab('home')
+    replacePage('home')
     showToast(`Welcome back, ${storedAccount.name.split(' ')[0]}!`)
 
     // Best effort: restore the Supabase session too when available.
@@ -658,10 +872,7 @@ function App() {
 
     setUser(null)
     setSigninNotice('')
-    setHistory([])
-    setSelectedRestaurant(null)
-    setActiveBottomTab('home')
-    setCurrentPage(readStoredAccount() ? 'signin' : 'details')
+    replacePage(readStoredAccount() ? 'signin' : 'details')
   }
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
@@ -702,8 +913,7 @@ function App() {
           onSignIn={handleSignIn}
           onCreateAccount={() => {
             setSigninNotice('')
-            setHistory([])
-            setCurrentPage('details')
+            replacePage('details')
           }}
         />
       ) : currentPage === 'details' || !user ? (
@@ -713,12 +923,12 @@ function App() {
           onCancel={user ? goBack : null}
           onSignIn={() => {
             setSigninNotice('')
-            setHistory([])
-            setCurrentPage('signin')
+            replacePage('signin')
           }}
         />
       ) : currentPage === 'restaurant' && selectedRestaurant ? (
         <RestaurantDetail
+          key={selectedRestaurant.id}
           restaurant={selectedRestaurant}
           user={user}
           cartItems={cartItems}

@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import Navbar from './Navbar'
 import HeartButton from './HeartButton'
 import { lagosRestaurants } from '../data/restaurantsData'
+import { useSessionState } from '../utils/useSessionState'
 import './Favorites.css'
 
 export default function Favorites({
@@ -20,7 +20,10 @@ export default function Favorites({
   favMeals = [],
   onToggleMealFav,
 }) {
-  const [activeTab, setActiveTab] = useState('restaurants')
+  const [activeTab, setActiveTab] = useSessionState(
+    'quickbite_view_favorites_tab',
+    'restaurants'
+  )
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const favRestaurants = lagosRestaurants.filter((r) => favRestaurantIds.includes(r.id))
