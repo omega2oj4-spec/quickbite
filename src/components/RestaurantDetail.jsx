@@ -241,14 +241,18 @@ function FoodCard({ item, onAddToCart, isFavorite = false, onToggleFavorite }) {
             )
           }
         />
-        {item.isPopular && <span className="rd-popular-badge">Popular</span>}
-        <HeartButton
-          className="rd-food-fav-btn"
-          isFavorite={isFavorite}
-          onClick={() => onToggleFavorite && onToggleFavorite(item)}
-          label={`Save ${item.name} to favourites`}
-          compact
-        />
+        <div className="rd-food-badges">
+          <div className="rd-food-badges-left">
+            {item.isPopular && <span className="rd-popular-badge">Popular</span>}
+          </div>
+          <HeartButton
+            className="rd-food-fav-btn"
+            isFavorite={isFavorite}
+            onClick={() => onToggleFavorite && onToggleFavorite(item)}
+            label={`Save ${item.name} to favourites`}
+            compact
+          />
+        </div>
       </div>
       <div className="rd-food-info">
         <h3 className="rd-food-name">{item.name}</h3>
