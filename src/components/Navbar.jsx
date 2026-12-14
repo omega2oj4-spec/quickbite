@@ -4,6 +4,7 @@ import './Navbar.css'
 
 export default function Navbar({
   cartCount = 0,
+  favCount = 0,
   onCartClick,
   onTrackOrder,
   onFavoritesClick,
@@ -113,12 +114,17 @@ export default function Navbar({
           {/* Heart / Favourites Icon beside nav links */}
           <div className="nav-search-module">
             <HeartButton
-              className="nav-heart-btn"
+              className={`nav-heart-btn ${favCount > 0 ? 'has-favorites' : ''}`}
               isFavorite={false}
               onClick={onFavoritesClick}
-              label="View favourites"
+              label={favCount > 0 ? `View favourites (${favCount})` : 'View favourites'}
               compact
             />
+            {favCount > 0 && (
+              <span className="nav-fav-bubble" aria-hidden="true">
+                {favCount}
+              </span>
+            )}
           </div>
         </nav>
 

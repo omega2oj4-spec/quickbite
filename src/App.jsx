@@ -666,6 +666,7 @@ function App() {
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const activeOrderCount = orders.filter((order) => isOrderActive(order)).length
+  const favCount = favRestaurantIds.length + favMeals.length
 
   const handleBottomNavSelect = (tabId) => {
     setActiveBottomTab(tabId)
@@ -730,6 +731,7 @@ function App() {
           onOpenFavorites={() => navigate('favorites')}
           onOpenOrders={() => navigate('orders')}
           favMeals={favMeals}
+          favCount={favCount}
           onToggleMealFav={toggleMealFav}
         />
       ) : currentPage === 'cart' ? (
@@ -750,6 +752,7 @@ function App() {
           user={user}
           orders={orders}
           cartCount={cartCount}
+          favCount={favCount}
           onReorder={handleReorder}
           onOpenCart={() => navigate('cart')}
           onEditProfile={handleEditProfile}
@@ -815,6 +818,7 @@ function App() {
           onTabSelect={handleBottomNavSelect}
           cartCount={cartCount}
           orderCount={activeOrderCount}
+          favCount={favCount}
           user={user}
         />
       )}

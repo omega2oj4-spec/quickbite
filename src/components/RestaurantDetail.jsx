@@ -40,6 +40,7 @@ export default function RestaurantDetail({
   onOpenFavorites,
   onOpenOrders,
   favMeals = [],
+  favCount = favMeals.length,
   onToggleMealFav,
 }) {
   const [activeCategory, setActiveCategory] = useState('Popular')
@@ -86,6 +87,7 @@ export default function RestaurantDetail({
         user={user}
         defaultActiveNav="Restaurants"
         cartCount={cartCount}
+        favCount={favCount}
         onCartClick={onOpenCart}
         onEditProfile={onEditProfile}
         onLogout={onLogout}

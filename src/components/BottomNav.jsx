@@ -5,6 +5,7 @@ export default function BottomNav({
   onTabSelect,
   cartCount = 0,
   orderCount = 0,
+  favCount = 0,
   user,
 }) {
   const navItems = [
@@ -21,6 +22,8 @@ export default function BottomNav({
     {
       id: 'favorites',
       label: 'Favorites',
+      hasBadge: favCount > 0,
+      badgeCount: favCount,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -76,7 +79,7 @@ export default function BottomNav({
               type="button"
               className={`bottom-nav-item ${isActive ? 'active' : ''}`}
               onClick={() => onTabSelect && onTabSelect(item.id)}
-              aria-label={item.label}
+              aria-label={item.hasBadge ? `${item.label} (${item.badgeCount})` : item.label}
               aria-current={isActive ? 'page' : undefined}
             >
               <div className="nav-icon-wrapper">

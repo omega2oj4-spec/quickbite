@@ -14,6 +14,7 @@ export default function Orders({
   user,
   orders = [],
   cartCount = 0,
+  favCount = 0,
   onReorder,
   onOpenCart,
   onEditProfile,
@@ -177,6 +178,7 @@ export default function Orders({
     <div className="orders-page">
       <Navbar
         cartCount={cartCount}
+        favCount={favCount}
         defaultActiveNav="Track Order"
         onCartClick={onOpenCart}
         onTrackOrder={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

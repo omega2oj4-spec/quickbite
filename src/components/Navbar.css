@@ -444,6 +444,34 @@
   background: #fffbeb;
 }
 
+.nav-heart-btn.has-favorites {
+  color: var(--primary-accent, #f59e0b);
+}
+
+.nav-heart-btn.has-favorites svg {
+  fill: currentColor;
+}
+
+.nav-fav-bubble {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background-color: var(--primary-accent, #f59e0b);
+  color: #111827;
+  font-size: 0.68rem;
+  font-weight: 800;
+  height: 18px;
+  min-width: 18px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid #ffffff;
+  pointer-events: none;
+  z-index: 3;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1100px) {
   .brand-tagline {

@@ -24,11 +24,13 @@ export default function Favorites({
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const favRestaurants = lagosRestaurants.filter((r) => favRestaurantIds.includes(r.id))
+  const favCount = favRestaurants.length + favMeals.length
 
   return (
     <div className="favorites-page">
       <Navbar
         cartCount={cartCount}
+        favCount={favCount}
         onCartClick={onOpenCart}
         user={user}
         onEditProfile={onEditProfile}
@@ -40,7 +42,10 @@ export default function Favorites({
       />
 
       <main className="favorites-main">
-        <h1 className="favorites-title">Favorites</h1>
+        <h1 className="favorites-title">
+          Favorites
+          {favCount > 0 && <span className="favorites-total-count">{favCount}</span>}
+        </h1>
 
         {/* Tabs */}
         <div className="favorites-tabs">
@@ -49,14 +54,20 @@ export default function Favorites({
             className={`fav-tab ${activeTab === 'restaurants' ? 'active' : ''}`}
             onClick={() => setActiveTab('restaurants')}
           >
-            Restaurants
+            <span>Restaurants</span>
+            {favRestaurants.length > 0 && (
+              <span className="fav-tab-count">{favRestaurants.length}</span>
+            )}
           </button>
           <button
             type="button"
             className={`fav-tab ${activeTab === 'meals' ? 'active' : ''}`}
             onClick={() => setActiveTab('meals')}
           >
-            Meals
+            <span>Meals</span>
+            {favMeals.length > 0 && (
+              <span className="fav-tab-count">{favMeals.length}</span>
+            )}
           </button>
         </div>
 

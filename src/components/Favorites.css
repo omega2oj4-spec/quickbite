@@ -23,11 +23,29 @@
 
 /* Page Title */
 .favorites-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   font-weight: 800;
   color: #111827;
   margin: 0 0 1.5rem 0;
   letter-spacing: -0.5px;
+}
+
+.favorites-total-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.55rem;
+  border-radius: 9999px;
+  background-color: #fef3c7;
+  color: #b45309;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 /* Tabs */
@@ -46,6 +64,9 @@
 }
 
 .fav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   background: transparent;
   border: none;
   color: #6b7280;
@@ -58,6 +79,25 @@
   transition: color 0.2s ease;
   border-bottom: 2.5px solid transparent;
   margin-bottom: -1px;
+}
+
+.fav-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 9999px;
+  background-color: #f3f4f6;
+  color: #374151;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.fav-tab.active .fav-tab-count {
+  background-color: #fef3c7;
+  color: #b45309;
 }
 
 .fav-tab:hover {

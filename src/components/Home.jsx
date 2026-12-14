@@ -30,6 +30,7 @@ export default function Home({
 }) {
   const [selectedDishIndex, setSelectedDishIndex] = useState(0)
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
+  const favCount = favRestaurantIds.length + favMeals.length
 
   const featuredDishes = [
     {
@@ -124,6 +125,7 @@ export default function Home({
       {/* Navbar with QuickBite branding */}
       <Navbar
         cartCount={cartCount}
+        favCount={favCount}
         onCartClick={handleCartClick}
         onTrackOrder={onOpenOrders}
         user={user}
